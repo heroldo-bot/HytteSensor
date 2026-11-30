@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+            <html lang='no'>
+                <head>
+                    <meta charset='UTF-8'>
+                    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+                    <title>Beskyttet side</title>
+                    <style>
+                        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f4f4f9; }
+                        .box { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; max-width: 320px; width: 100%; }
+                        input[type='password'] { width: 100%; box-sizing: border-box; padding: 0.6rem; font-size: 1rem; margin-bottom: 0.8rem; border: 1px solid #ccc; border-radius: 4px; }
+                        .remember { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-bottom: 1rem; font-size: 0.9rem; color: #444; }
+                        button { width: 100%; padding: 0.6rem; font-size: 1rem; cursor: pointer; background: #0066cc; color: white; border: none; border-radius: 4px; }
+                        button:hover { background: #0052a3; }
+                        #err { color: red; margin-top: 0.8rem; display: none; font-size: 0.9rem; }
+                        #login-box { display: none; } /* Skjult til vi har sjekket om passordet allerede er lagret */
+                    </style>
+                </head>
+                <body>
+                    <div class='box' id='login-box'>
+                        <h2>Beskyttet innhold</h2>
+                        <input type='password' id='pwd' placeholder='Skriv inn passord' onkeydown="if(event.key==='Enter') tryUnlock(this.value, document.getElementById('rem').checked)">
+                        <label class='remember'>
+                            <input type='checkbox' id='rem' checked> Husk meg på denne enheten
+                        </label>
+                        <button onclick="tryUnlock(document.getElementById('pwd').value, document.getElementById('rem').checked)">Åpne</button>
+                        <p id='err'>Feil passord</p>
+                    </div>
+
+                    <script>
+                        const saltB64 = 'ihkqP7X9hG8KjtqgVqzYLA==';
+                        const ivB64 = 'jlweechhggAXY4dS';
+                        const dataB64 = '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';
+                        const STORAGE_KEY = 'site_saved_pwd';
+
+                        function b64ToBytes(b64) {
+                            return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+                        }
+
+                        async function tryUnlock(pwd, saveToStorage) {
+                            const err = document.getElementById('err');
+                            if (err) err.style.display = 'none';
+
+                            try {
+                                const enc = new TextEncoder();
+                                const keyMaterial = await crypto.subtle.importKey(
+                                    'raw', enc.encode(pwd), 'PBKDF2', false, ['deriveKey']
+                                );
+                                const key = await crypto.subtle.deriveKey(
+                                    { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations: 100000, hash: 'SHA-256' },
+                                    keyMaterial,
+                                    { name: 'AES-GCM', length: 256 },
+                                    false,
+                                    ['decrypt']
+                                );
+                                const decrypted = await crypto.subtle.decrypt(
+                                    { name: 'AES-GCM', iv: b64ToBytes(ivB64) },
+                                    key,
+                                    b64ToBytes(dataB64)
+                                );
+
+                                // Lagre passordet hvis brukeren krysset av for 'Husk meg'
+                                if (saveToStorage) {
+                                    localStorage.setItem(STORAGE_KEY, pwd);
+                                }
+
+                                const html = new TextDecoder().decode(decrypted);
+                                document.open();
+                                document.write(html);
+                                document.close();
+                                return true;
+                            } catch (e) {
+                                // Hvis et lagret passord feiler (f.eks. fordi du har byttet passord), slett det
+                                localStorage.removeItem(STORAGE_KEY);
+                                document.getElementById('login-box').style.display = 'block';
+                                if (pwd) err.style.display = 'block';
+                                return false;
+                            }
+                        }
+
+                        // Ved oppstart: Sjekk om passord ligger lagret i nettleseren
+                        window.addEventListener('DOMContentLoaded', async () => {
+                            const savedPwd = localStorage.getItem(STORAGE_KEY);
+                            if (savedPwd) {
+                                await tryUnlock(savedPwd, false);
+                            } else {
+                                document.getElementById('login-box').style.display = 'block';
+                            }
+                        });
+                    </script>
+                </body>
+            </html>
